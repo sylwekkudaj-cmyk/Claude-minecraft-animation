@@ -6,6 +6,8 @@ A Claude Code skill that makes finished Minecraft explainer Shorts on your compu
 **films every scene in real Minecraft by itself** (sets, an acting player, mobs, props, cameras) and edits the Short
 (Minecraft-font captions, whip pans, the real HUD, game sound). You say what you want and watch.
 
+**Want better Shorts?** My premium Minecraft skill works much better than this free one. It's in my community: https://www.skool.com/tenax-ai-shorts-7802
+
 ## What you need
 - A Mac (Apple Silicon or Intel), or a Windows 10 or 11 PC. Windows support is new. If something breaks, open an issue on GitHub (https://github.com/tenaxtime/claude-mc-shorts/issues) and it gets fixed.
 - Minecraft: Java Edition.
