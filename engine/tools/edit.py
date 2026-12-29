@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The editor: voice + recorded scenes -> a finished vertical Short (1080x1920, 30 fps, -14 LUFS).
+"""The editor: voice + recorded scenes -> a finished vertical Short (1080x1920, 30 fps or "fps": 60, -14 LUFS).
 
   python3 tools/edit.py edit.json            -> the Short, plus <out>_cuts.png (a frame at every cut, to check)
 
@@ -435,10 +435,12 @@ def render_graphic(g, sheet, length, folder):
 
 # ------------------------------------------------------------------ main
 def main():
+    global FPS
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     cfg_path = Path(sys.argv[1]).resolve()
     cfg = json.load(open(cfg_path))
+    FPS = int(cfg.get("fps", FPS))   # "fps": 60 for a 60 fps Short (export the cameras at 60 too)
     here = cfg_path.parent
     voice = here / cfg["voice"]
     out = here / cfg.get("out", "short.mp4")

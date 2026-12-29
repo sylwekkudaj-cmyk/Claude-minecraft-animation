@@ -9,7 +9,7 @@
 ## edit.json
 ```json
 {
-  "voice": "voice.wav", "script": "script.txt", "words": "words.json", "out": "short.mp4",
+  "voice": "voice.wav", "script": "script.txt", "words": "words.json", "out": "short.mp4", "fps": 30,
   "scenes": "../engine/out",
   "shots": [
     {"at": 0, "src": "line01/hook", "start": 8},
