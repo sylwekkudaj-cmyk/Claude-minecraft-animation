@@ -18,6 +18,7 @@ that didn't work. Follow it in order. Read the reference file for a step before 
 - `references/edit.md`: step 8 (the edit)
 - `references/review.md`: step 9 (the check before anything is shown)
 - `references/mechanics.md`: mechanics already measured in the game, with numbers and what did NOT work (read before step 2)
+- `references/builds.md`: how 39 builds work, one line each (ideas for step 1, never a finished scene)
 - `references/testing.md`: how to prove a mechanic without fooling yourself
 - `references/shaders.md`: when to use shaders and which pack
 - `references/troubleshooting.md`: mistakes from real films and what fixed them

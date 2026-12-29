@@ -16,7 +16,7 @@ A Claude Code skill that makes finished Minecraft explainer Shorts on your compu
 > - More events in the log: a mob's items, sheep colour, an iron golem offering a poppy
 > - Six shader packs to choose from (`setup --shader-pack bsl`), always downloaded from their own pages
 > - Night vision export, and 60 fps edits
-> - [Mechanics measured in the game](references/mechanics.md), [how to test one](references/testing.md),
+> - [How 39 builds work](references/builds.md), [mechanics measured in the game](references/mechanics.md), [how to test one](references/testing.md),
 >   [a shader guide](references/shaders.md) and [mistakes that real films taught us](references/troubleshooting.md)
 >
 > The new code compiles, but has not been filmed in the game on this branch yet.
