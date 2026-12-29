@@ -8,6 +8,19 @@ A Claude Code skill that makes finished Minecraft explainer Shorts on your compu
 
 **Want better Shorts?** My premium Minecraft skill works much better than this free one. It's in my community: https://www.skool.com/tenax-ai-shorts-7802
 
+> **This is a fork** of [tenaxtime/claude-mc-shorts](https://github.com/tenaxtime/claude-mc-shorts) by Tenax, who made the skill
+> and the Scene Engine. Same licence.
+>
+> **What this fork adds**
+> - More player actions: swim, right-click mobs, real key presses, hold right click, turn lectern pages
+> - More events in the log: a mob's items, sheep colour, an iron golem offering a poppy
+> - Six shader packs to choose from (`setup --shader-pack bsl`), always downloaded from their own pages
+> - Night vision export, and 60 fps edits
+> - [Mechanics measured in the game](references/mechanics.md), [how to test one](references/testing.md),
+>   [a shader guide](references/shaders.md) and [mistakes that real films taught us](references/troubleshooting.md)
+>
+> The new code compiles, but has not been filmed in the game on this branch yet.
+
 ## What you need
 - A Mac (Apple Silicon or Intel), or a Windows 10 or 11 PC. Windows support is new. If something breaks, open an issue on GitHub (https://github.com/tenaxtime/claude-mc-shorts/issues) and it gets fixed.
 - Minecraft: Java Edition.

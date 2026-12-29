@@ -17,6 +17,10 @@ that didn't work. Follow it in order. Read the reference file for a step before 
 - `references/plans.md`: steps 6-7 (writing scene plans, recording)
 - `references/edit.md`: step 8 (the edit)
 - `references/review.md`: step 9 (the check before anything is shown)
+- `references/mechanics.md`: mechanics already measured in the game, with numbers and what did NOT work (read before step 2)
+- `references/testing.md`: how to prove a mechanic without fooling yourself
+- `references/shaders.md`: when to use shaders and which pack
+- `references/troubleshooting.md`: mistakes from real films and what fixed them
 - `engine/README.md`: every plan field, when you need the details
 
 All paths below are inside this skill's folder (where this file is); the user's Short lives in its own folder.
