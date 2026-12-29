@@ -222,21 +222,24 @@ def setup(_args):
             say("whisper model: downloading ggml-base.en.bin (about 150 MB) ...")
             download("https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin", model)
             say("whisper model: OK")
-    if getattr(_args, "shaders", False):
+    if getattr(_args, "shaders", False) or getattr(_args, "shader_pack", None):
+        pack = SHADER_PACKS[getattr(_args, "shader_pack", None) or "complementary"]
         mc = props()["minecraft_version"]
         iris_needs = set()
-        for slug, dest in (("iris", RUN / "optional-mods"), ("sodium", RUN / "optional-mods"), ("complementary-reimagined", RUN / "shaderpacks")):
+        for slug, dest in (("iris", RUN / "optional-mods"), ("sodium", RUN / "optional-mods"), (pack, RUN / "shaderpacks")):
             have = list(dest.glob("*")) if dest.is_dir() else []
-            loaders = '["fabric"]' if slug != "complementary-reimagined" else '["iris"]'
+            loaders = '["fabric"]' if slug != pack else '["iris"]'
             q = f'game_versions=["{mc}"]&loaders={loaders}'.replace('"', "%22").replace("[", "%5B").replace("]", "%5D")
             vs = fetch_json(f"https://api.modrinth.com/v2/project/{slug}/version?{q}")
             mine = next((x for x in vs for f in have if any(ff["filename"] == f.name for ff in x["files"])), None)
             if slug == "iris" and mine:
                 iris_needs = {dep["version_id"] for dep in mine.get("dependencies", []) if dep.get("version_id")}
             if mine and not (slug == "sodium" and iris_needs and mine["id"] not in iris_needs):
+                if slug == pack:
+                    (dest / "use.txt").write_text(next(f.name for f in have if any(ff["filename"] == f.name for ff in mine["files"])), encoding="utf-8")
                 say(f"{slug}: OK"); continue
             for f in have:                      # a version that doesn't fit: replace it
-                if slug.split("-")[0] in f.name.lower():
+                if slug != pack and slug in f.name.lower():   # shader packs may live side by side
                     f.unlink()
             if not vs:
                 raise SystemExit(f"{slug}: nothing on Modrinth for Minecraft {mc}")
@@ -246,6 +249,8 @@ def setup(_args):
             f = next(x for x in v["files"] if x["primary"])
             say(f"{slug}: downloading {f['filename']} from Modrinth ...")
             download(f["url"], dest / f["filename"], f["hashes"]["sha512"])
+            if slug == pack:
+                (dest / "use.txt").write_text(f["filename"], encoding="utf-8")
             if slug == "iris":
                 iris_needs = {dep["version_id"] for dep in v.get("dependencies", []) if dep.get("version_id")}
     sys.path.insert(0, str(ROOT / "tools"))
@@ -255,6 +260,29 @@ def setup(_args):
     except Exception as e:
         say(f"python packages: couldn't install numpy + Pillow ({e}); the editor and the smoothness check need them")
     say(f"setup done. Run `{PYCMD} tools/scene.py doctor` to check the rest.")
+
+
+SHADER_PACKS = {   # --shader-pack NAME: the project's name on Modrinth. Always downloaded from there, never shipped.
+    "complementary": "complementary-reimagined",
+    "unbound": "complementary-unbound",
+    "bsl": "bsl-shaders",
+    "photon": "photon-shader",
+    "makeup": "makeup-ultra-fast-shaders",
+    "miniature": "miniature-shader",
+}
+
+
+def chosen_pack():
+    """The shader pack zip that exports use: the one picked with `setup --shader-pack`, else the last one in the folder."""
+    d = RUN / "shaderpacks"
+    packs = sorted(d.glob("*.zip")) if d.is_dir() else []
+    mark = d / "use.txt"
+    if mark.exists():
+        name = mark.read_text(encoding="utf-8").strip()
+        for p in packs:
+            if p.name == name:
+                return p
+    return packs[-1] if packs else None
 
 
 WHISPER_DIR = ROOT / "whisper"    # Windows: whisper.cpp's own Windows build, downloaded by `setup --whisper`
@@ -316,7 +344,7 @@ def set_shaders(on):
     if on:
         (RUN / "config").mkdir(parents=True, exist_ok=True)
         (RUN / "config" / "iris.properties").write_text(
-            f"enableShaders=true\nshaderPack={packs[-1].name}\ndisableUpdateMessage=true\n")
+            f"enableShaders=true\nshaderPack={chosen_pack().name}\ndisableUpdateMessage=true\n")
 
 
 def doctor(_args):
@@ -928,6 +956,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     su = sub.add_parser("setup")
     su.add_argument("--shaders", action="store_true", help="also download Iris, Sodium and a free shader pack")
+    su.add_argument("--shader-pack", choices=sorted(SHADER_PACKS), help="which shader pack to download and use (default: complementary)")
     su.add_argument("--whisper", action="store_true", help="also download the speech-to-text model for word timings")
     sub.add_parser("doctor")
     s = sub.add_parser("start")

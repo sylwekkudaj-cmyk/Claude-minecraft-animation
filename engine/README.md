@@ -428,6 +428,9 @@ The log's player rows now also carry `health` and `sleeping`.
 Reimagined from Modrinth (never shipped). A plan with `"export": {"shaders": true}` is recorded without shaders (lighter)
 and exported with them; `scene.py` swaps them in and out.
 
+Pick another look with `--shader-pack` (`complementary`, `unbound`, `bsl`, `photon`, `makeup`, `miniature`), e.g.
+`python3 tools/scene.py setup --shader-pack bsl`. The last one you pick is used. Which one fits what: `references/shaders.md`.
+
 ### Never hangs
 `scene.py` stops waiting the moment the game rejects a plan, shows a startup error (incompatible mods, crash), or stops
 making progress, closes the game, and releases the lock. A lock left by a killed `scene.py` is cleared automatically.
