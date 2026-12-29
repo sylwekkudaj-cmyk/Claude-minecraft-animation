@@ -40,7 +40,8 @@ was, tick by tick, and every named moment). Full field list: `engine/README.md`.
   Commands starting with `!` are scene specials: crack stages, mobs walking/facing/posing/aiming/following paths, health,
   sleep, timelapse, particle rings, outlines, ghost shapes, bumps (list in `engine/README.md`).
 - **actions**: the player moves like a real player (an analog stick, never teleports): `walk`, `sprint`, `stop`, `look`,
-  `jump`, `sneak`, `attack`, `use`, `mine` (breaks a block the real way), `dig`, `swing`, `slot`, `gamemode`.
+  `jump`, `sneak`, `attack`, `use`, `mine` (breaks a block the real way), `dig`, `swing`, `slot`, `gamemode`,
+  `swim`, `interact`, `press`, `hold`, `page`, `closegui`.
 - **props**: items, any block with its real model, or text in the game font that pop in, drop and squash, rise, grow,
   bob, spin, tilt on a pivot, move on keyframes, pop out, or land and become the real block. Each logs `<id>.landed` etc.
 - **visuals**: 44 ready-made devices: towers with counters, bar charts, balance scales, gauges, loot walls, dice,

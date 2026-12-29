@@ -169,6 +169,9 @@ item waits until that event first happens. Event names you can wait for:
 | `<type>#<n>.gone` | it exploded, died or despawned |
 | `creeper#<n>.swell_start` / `.swell_stop` | its fuse started counting up / started counting back down |
 | `creeper.swell_start` / `creeper.swell_stop` | the same, for whichever creeper did it first |
+| `<type>#<n>.equip` | a watched mob's held or worn items changed (`items`: `mainhand=iron_sword head=...`) |
+| `sheep#<n>.color` | its wool changed colour (`color`, `from`) |
+| `iron_golem#<n>.offer` | it holds out a poppy |
 
 ### Player actions
 | `do` | arguments | notes |
@@ -308,6 +311,10 @@ the cat in `clip09` is tamed with `data modify ... Owner set from entity @p UUID
 - **`"export": {"timeOfDay": 1000}`:** draw the export at another time of day. Record at night (zombies don't burn),
   show it as morning.
 - **Log columns** `xpLevel, xpTotal, xpProgress, slot, handDamage`: proof for anything about XP or durability.
+- **`"export": {"nightVision": true}`:** draw the export with night vision, for rooms that must really be dark in the game.
+- **Actions** `swim` (holds jump: swim up, climb; `"on": false` lets go), `interact` (`"entity"`, `"range"`: right-clicks the
+  nearest one), `press` (`"keys"`: `hotbar.1`-`hotbar.9`, `attack`, `use`, `drop`, `offhand`, `sneak`, all in one tick; `"hold": n` keeps
+  attack down for n ticks), `hold` (holds right click; `"on": false` lets go), `page` (`"n"`: turns an open lectern), `closegui`.
 - **Actions** `swing` (arm swing only) and `slot` (`"n": 0-8`, select a hotbar slot).
 - **Player** auto-jumps 1-block steps; name tags are off in exports.
 
@@ -353,6 +360,7 @@ Each prop logs `<id>.in`, `<id>.landed`, `<id>.out`, `<id>.gone`, so other event
 `!crack x y z stage` · `!walkmob <target> x z [speed]` · `!face <target> x z` · `!pose <target> POSE` · `!charge <target>` ·
 `!aim <target>` / `!unaim` · `!path <target> ticks x y z ...` / `!loop` · `!hp n` · `!warn n` · `!shriek x y z` ·
 `!sleep x y z` (night only: Minecraft wakes players in daytime) · `!timelapse from to ticks` · `!ring x y z r ticks [r g b]` ·
+`!take x y z slot` (shift-clicks a container slot, furnace XP included; logs `take`) ·
 `!ghost zombie|cow|bat x y z yaw ticks` · `!bump item x y z`. Experimental (not filmed yet): `!charge`, `!unaim`, `!warn`, `!shriek`. A `<target>` is an entity type, a logged label
 (`creeper#1`) or `tag:<name>`. Full list with details: the comment at the top of `Specials.java`.
 Player actions add `mine` (`"at"`: breaks the block the real way, cracks and all; logs `<id>.mined`) and `dig` (`"n"` blocks straight down) *(experimental: not filmed yet, check its frames)*.

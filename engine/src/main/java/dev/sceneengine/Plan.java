@@ -56,6 +56,7 @@ final class Plan {
 	}
 	int exportWidth = 1080, exportHeight = 1920, exportFps = 30;
 	long exportTimeOfDay = -1;   // draw the export at this time of day (e.g. record at night so zombies don't burn, show it at 1000)
+	boolean exportNightVision = false;   // export only: Flashback's night vision, for rooms that must really be dark
 
 	/** Something that happens at a tick: a fixed t, or `delay` ticks after a named event fires. */
 	static class When {
@@ -215,6 +216,7 @@ final class Plan {
 			if (x.has("height")) p.exportHeight = x.get("height").getAsInt();
 			if (x.has("fps")) p.exportFps = x.get("fps").getAsInt();
 			if (x.has("timeOfDay")) p.exportTimeOfDay = x.get("timeOfDay").getAsLong();
+			if (x.has("nightVision")) p.exportNightVision = x.get("nightVision").getAsBoolean();
 		}
 		return p;
 	}

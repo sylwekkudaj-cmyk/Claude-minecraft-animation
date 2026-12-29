@@ -100,6 +100,7 @@ final class FlashbackBridge {
 	private static void run(Path output, EditorState state, Vec3 pos, float yaw, float pitch, int start, int end, int w, int h, int fps, boolean noGui) {
 		Minecraft mc = Minecraft.getInstance();
 		state.replayVisuals.overrideTimeOfDay = Director.plan.exportTimeOfDay;   // -1 = as recorded
+		state.replayVisuals.overrideNightVision = Director.plan.exportNightVision;
 		state.replayVisuals.showHotbar = true;
 		state.replayVisuals.renderNametags = false;   // no "Actor" tag over the player
 		String[] enc = VideoCodec.H264.getEncoders();

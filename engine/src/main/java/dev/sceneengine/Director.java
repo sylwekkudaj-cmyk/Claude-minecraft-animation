@@ -84,7 +84,7 @@ final class Director {
 		sceneT = 0; settle = 0;
 		synchronized (PLAYER_ROWS) { while (!PLAYER_ROWS.isEmpty()) PLAYER_ROWS.remove(0); }
 		synchronized (ENTITY_LOGS) { ENTITY_LOGS.clear(); }
-		LABELS.clear(); LAST_DIR.clear(); TYPE_COUNT.clear(); GONE.clear();
+		LABELS.clear(); LAST_DIR.clear(); LAST_EQ.clear(); LAST_OFFER.clear(); LAST_COLOR.clear(); TYPE_COUNT.clear(); GONE.clear();
 		Actor.reset();
 		Exporter.reset();
 		Props.reset(p);
@@ -423,6 +423,9 @@ final class Director {
 	private static final Map<UUID, String> LABELS = new HashMap<>();
 	private static final Map<String, JsonObject> ENTITY_LOGS = new LinkedHashMap<>();
 	private static final Map<UUID, Integer> LAST_DIR = new HashMap<>();
+	private static final Map<UUID, String> LAST_EQ = new ConcurrentHashMap<>();
+	private static final Map<UUID, Integer> LAST_OFFER = new ConcurrentHashMap<>();
+	private static final Map<UUID, String> LAST_COLOR = new ConcurrentHashMap<>();
 	private static final java.util.Set<UUID> GONE = new java.util.HashSet<>();
 	private static final Map<String, Integer> TYPE_COUNT = new HashMap<>();
 
@@ -520,6 +523,26 @@ final class Director {
 					event(label + ".swell_stop", t, Map.of("dist", r3(dist), "swell", r3(c.getSwelling(1f))));
 					FIRST.putIfAbsent(shortType + ".swell_stop", t);
 				}
+			}
+			if (e instanceof net.minecraft.world.entity.LivingEntity le) {   // what it holds or wears changed
+				StringBuilder eq = new StringBuilder();
+				for (net.minecraft.world.entity.EquipmentSlot sl : net.minecraft.world.entity.EquipmentSlot.values()) {
+					var st = le.getItemBySlot(sl);
+					if (!st.isEmpty()) eq.append(sl.getName()).append('=').append(BuiltInRegistries.ITEM.getKey(st.getItem()).getPath()).append(' ');
+				}
+				String eqs = eq.toString().trim();
+				String prevEq = LAST_EQ.put(e.getUUID(), eqs);
+				if (prevEq != null && !prevEq.equals(eqs)) event(label + ".equip", t, Map.of("items", eqs.isEmpty() ? "-" : eqs));
+			}
+			if (e instanceof net.minecraft.world.entity.animal.golem.IronGolem ig) {   // it holds out a poppy
+				int of = ig.getOfferFlowerTick();
+				Integer prevOf = LAST_OFFER.put(e.getUUID(), of);
+				if (prevOf != null && prevOf <= 0 && of > 0) event(label + ".offer", t, Map.of("ticks", of));
+			}
+			if (e instanceof net.minecraft.world.entity.animal.sheep.Sheep sh) {   // dyed
+				String col = sh.getColor().getSerializedName();
+				String prevCol = LAST_COLOR.put(e.getUUID(), col);
+				if (prevCol != null && !prevCol.equals(col)) event(label + ".color", t, Map.of("color", col, "from", prevCol));
 			}
 			synchronized (ENTITY_LOGS) { ENTITY_LOGS.get(label).getAsJsonArray("rows").add(row); }
 		}

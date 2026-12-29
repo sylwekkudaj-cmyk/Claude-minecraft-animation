@@ -92,6 +92,13 @@ final class Specials {
 		ServerLevel l = Director.level(s);
 		ServerPlayer sp = s.getPlayerList().getPlayers().isEmpty() ? null : s.getPlayerList().getPlayers().get(0);
 		switch (a[0]) {
+			case "take" -> {   // !take x y z slot: the player shift-clicks that slot of a container (a furnace pays its XP)
+				if (sp != null && l.getBlockEntity(block(a[1], a[2], a[3])) instanceof net.minecraft.world.MenuProvider mp) {
+					var m = mp.createMenu(1, sp.getInventory(), sp);
+					var got = m.quickMoveStack(sp, Integer.parseInt(a[4]));
+					Director.event("take", t, Map.of("item", got.toString(), "xp", sp.totalExperience));
+				} else SceneEngine.LOG.warn("SceneEngine: !take: no container there");
+			}
 			case "mark" -> { }   // does nothing: names a moment in the log (with an event "id")
 			case "crack" -> l.destroyBlockProgress(7_700_000 + (a[1] + a[2] + a[3]).hashCode() % 100_000, block(a[1], a[2], a[3]), Integer.parseInt(a[4]));
 			case "walkmob" -> { WALKS.removeIf(m -> m.target.equals(a[1])); double[] p = w(a[2], "0", a[3]);

@@ -23,7 +23,7 @@ import java.util.Map;
  *
  * Actions start when the server's scene clock reaches their tick (or their trigger event has fired).
  */
-final class Actor {
+public final class Actor {
 	static final class ScriptedInput extends ClientInput {
 		float fwd, left;
 		boolean jump, sprint, sneak;
@@ -36,6 +36,8 @@ final class Actor {
 		}
 	}
 
+	/** Ticks left of a held attack key; read by mixin.HoldAttack. */
+	public static int holdAttack = 0;
 	private static final ScriptedInput IN = new ScriptedInput();
 	private static ClientInput original;
 
@@ -53,6 +55,7 @@ final class Actor {
 	private static Float lookYaw, lookPitch;
 	private static String attackType; private static double attackRange = 4.5; private static int attackWait = -1; private static String attackId;
 	private static boolean jumpNow = false;
+	private static boolean holdJump = false;   // "swim": the jump key stays down (swim up, climb)
 	private static net.minecraft.core.BlockPos mineAt; private static String mineId; private static int digLeft = 0; private static boolean mining = false;
 
 	static void reset() {
@@ -60,7 +63,7 @@ final class Actor {
 		yaw = pitch = yawV = pitchV = tYaw = tPitch = 0; omega = 8; headInit = false;
 		walkTo = null; walkSpeed = 1; walkWithin = 0.25; walkSprint = false; lookPath = true; walkId = null;
 		lookPoint = null; lookEntityType = null; lookYaw = null; lookPitch = null;
-		attackType = null; attackWait = -1; attackId = null; jumpNow = false;
+		attackType = null; attackWait = -1; attackId = null; jumpNow = false; holdJump = false; holdAttack = 0;
 		mineAt = null; mineId = null; digLeft = 0; mining = false;
 	}
 
@@ -72,6 +75,8 @@ final class Actor {
 	static void release(Minecraft mc) {
 		IN.fwd = IN.left = 0; IN.jump = IN.sprint = IN.sneak = false;
 		walkTo = null;
+		holdAttack = 0;
+		mc.options.keyUse.setDown(false);
 		if (original != null && mc.player != null) mc.player.input = original;   // the keyboard works again
 	}
 
@@ -140,6 +145,7 @@ final class Actor {
 				lookPath = false;
 			}
 			case "jump" -> jumpNow = true;
+			case "swim" -> holdJump = !o.has("on") || o.get("on").getAsBoolean();
 			case "mine" -> {   // break one block the real way: aim, hold attack, the cracks grow at the tool's real speed
 				double[] w = world(Plan.vec(o.get("at")));
 				mineAt = net.minecraft.core.BlockPos.containing(w[0], w[1], w[2]);
@@ -170,6 +176,39 @@ final class Actor {
 				}
 				mc.player.swing(InteractionHand.MAIN_HAND, mc.player.getMainHandItem().getAttackAnimation(), true);
 			}
+			case "interact" -> {   // right-click the nearest entity of a type, like a player does
+				String ty = Plan.typeId(o.has("entity") ? o.get("entity").getAsString() : "villager");
+				double rng = o.has("range") ? o.get("range").getAsDouble() : 4.5;
+				Entity target = nearest(mc, ty, rng);
+				if (target != null) {
+					mc.gameMode.interact(mc.player, target, new net.minecraft.world.phys.EntityHitResult(target), InteractionHand.MAIN_HAND);
+					mc.player.swing(InteractionHand.MAIN_HAND, mc.player.getMainHandItem().getAttackAnimation(), true);
+				} else SceneEngine.LOG.warn("SceneEngine: interact found no {} within {}", ty, rng);
+			}
+			case "press" -> {   // real key clicks, all handled by the game's own handleKeybinds in one tick
+				for (var k : o.getAsJsonArray("keys")) {
+					String n = k.getAsString();
+					net.minecraft.client.KeyMapping km = n.startsWith("hotbar.")
+						? mc.options.keyHotbarSlots[Integer.parseInt(n.substring(7)) - 1]
+						: switch (n) {
+							case "use" -> mc.options.keyUse;
+							case "drop" -> mc.options.keyDrop;
+							case "offhand" -> mc.options.keySwapOffhand;
+							case "sneak" -> mc.options.keyShift;
+							case "attack" -> mc.options.keyAttack;
+							default -> null;
+						};
+					if (km == null) { SceneEngine.LOG.warn("SceneEngine: press: unknown key {}", n); continue; }
+					net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey(km.saveString()));
+				}
+				if (o.has("hold")) holdAttack = o.get("hold").getAsInt();   // keep the attack key down for n ticks (mining)
+			}
+			case "hold" -> mc.options.keyUse.setDown(!o.has("on") || o.get("on").getAsBoolean());   // hold right click (charge a spear, draw a bow)
+			case "page" -> {   // turn an open lectern to page n (1 = first)
+				if (mc.player.containerMenu.containerId != 0) mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, 100 + o.get("n").getAsInt() - 1);
+				else SceneEngine.LOG.warn("SceneEngine: page: no lectern open");
+			}
+			case "closegui" -> mc.player.closeContainer();
 			case "swing" -> mc.player.swing(InteractionHand.MAIN_HAND, mc.player.getMainHandItem().getAttackAnimation(), true);   // arm swing only
 			case "slot" -> {   // select a hotbar slot (0-8), like scrolling or pressing 1-9
 				int n = o.has("n") ? o.get("n").getAsInt() : 0;
@@ -192,8 +231,10 @@ final class Actor {
 	private static void perform(Minecraft mc, int t) {
 		LocalPlayer p = mc.player;
 		Vec3 pos = p.position();
+		if (holdAttack > 0) holdAttack--;
 		IN.jump = false;
 		if (jumpNow && p.onGround()) { IN.jump = true; jumpNow = false; }
+		if (holdJump) IN.jump = true;
 
 		// where the head wants to be
 		if (lookPoint != null) {
